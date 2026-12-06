@@ -39,19 +39,17 @@ class InventoryManager:
             raise ValueError("Quantity must be positive")
 
         available = self.get_stock(sku)
-        # Allow reservation when the requested quantity is less than **or equal** to the available stock.
-        if available >= quantity:
-            self._stock[sku] = available - quantity
-            self._history.append({
-                "sku": sku,
-                "action": "reserve",
-                "quantity": quantity,
-                "balance_after": self._stock[sku]
-            })
-        else:
+        if quantity > available:
             raise OutOfStockError(
                 f"Insufficient stock for {sku}: requested {quantity}, available {available}"
             )
+        self._stock[sku] = available - quantity
+        self._history.append({
+            "sku": sku,
+            "action": "reserve",
+            "quantity": quantity,
+            "balance_after": self._stock[sku]
+        })
 
     def get_low_stock_skus(self) -> list[str]:
         return sorted([sku for sku, qty in self._stock.items() if qty <= self._low_stock_threshold])
