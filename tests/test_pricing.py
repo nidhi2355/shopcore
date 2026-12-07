@@ -6,6 +6,7 @@ from shopcore.pricing import (
     calculate_tax,
     calculate_taxable_subtotal,
     TAX_EXEMPT_CATEGORIES,
+    calculate_shipping_fee,
 )
 
 
@@ -87,3 +88,21 @@ def test_save25_min_subtotal_failure():
 def test_expired_coupon_raises():
     with pytest.raises(ValueError):
         calculate_discount(1000.0, "EXPIRED10")
+
+
+def test_standard_shipping_fee_below_threshold():
+    assert calculate_shipping_fee(999.99) == 50.0
+
+
+def test_standard_shipping_fee_above_threshold():
+    assert calculate_shipping_fee(1000.0) == 0.0
+
+
+def test_express_shipping_fee():
+    assert calculate_shipping_fee(500.0, is_express=True) == 150.0
+    assert calculate_shipping_fee(1500.0, is_express=True) == 150.0
+
+
+def test_shipping_fee_negative_subtotal_raises():
+    with pytest.raises(ValueError):
+        calculate_shipping_fee(-10.0)

@@ -60,3 +60,17 @@ def calculate_discount(subtotal: float, coupon_code: str | None) -> float:
 
 def calculate_tax(amount: float, tax_rate: float = DEFAULT_TAX_RATE) -> float:
     return round(amount * tax_rate, 2)
+
+
+def calculate_shipping_fee(subtotal: float, is_express: bool = False) -> float:
+    """Calculate shipping fee.
+
+    - Raises ValueError if ``subtotal`` is negative.
+    - Express shipping always costs 150.0.
+    - Standard shipping is free for orders of 1000.0 or more, otherwise 50.0.
+    """
+    if subtotal < 0:
+        raise ValueError("Subtotal cannot be negative")
+    if is_express:
+        return 150.0
+    return 0.0 if subtotal >= 1000.0 else 50.0
